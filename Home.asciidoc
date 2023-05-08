@@ -1,5 +1,52 @@
 :release-version: 1.0.0
 :release-date: 8th May 2023
+== Testing Interfaces
+
+=== Web UI
+
+Module offers interfaces to interact with Web UI using Selenium.
+
+=== Adding dependency
+
+[source,xml,subs=attributes+]
+----
+<!-- https://mvnrepository.com/artifact/io.github.nishadchayanakhawa/web-ui -->
+<dependency>
+    <groupId>io.github.nishadchayanakhawa</groupId>
+    <artifactId>web-ui</artifactId>
+    <version>{release-version}</version>
+</dependency>
+----
+
+=== Code Illustration
+
+Page object models can extend _ApplicationActions_ class. This class provides methods to interact with _WebElement_. Also, logs and test steps are generated
+automatically.
+
+[source,java]
+----
+import io.nishadc.automationtestingframework.testinginterface.webui.ApplicationActions;
+
+public class TestPage extends ApplicationActions {
+	public TestPage(WebDriver driver) {
+		super(driver);//call super class constructor to register driver
+		PageFactory.initElements(driver, this);
+	}
+	public void performClickThroughElement() {
+		super.clickElement(buttonElement);//to click element
+	}
+	public void performClickThroughXPath() {
+		super.clickElement(BUTTON_XPATH);//to locate element using XPath and click
+	}
+	public void performClickThroughElementAndRecordStep() {
+		super.clickElement(buttonElement,"Increment");//to click element and record test step
+		//test step recorded as 'Clicked on Increment'
+	}
+	//demonstration is for clickElement only, but class provides many other methods for interactions
+	...
+}
+----
+
 == TestNG Customization
 
 === Adding dependency
@@ -16,7 +63,9 @@
 
 === Code Illustration
 
-==== Test Data Injection from Excel
+==== Test Data Injection
+
+===== Test Data Injection from Excel
 
 [source,java]
 ----
@@ -31,7 +80,7 @@ public class ExcelTestDataProviderIllustration {
 }
 ----
 
-===== Conventions
+====== Conventions
 
 * Excel workbook must be placed at _src/test/resources/TestData_ folder.
 * *Workbook name* should be exactly same as _Class Name_.
@@ -39,7 +88,7 @@ public class ExcelTestDataProviderIllustration {
 * Test data is injected as _Map<String,Object>_. Excel data column header is _key_, while corresponding row content is _value_ to the map.
 * Only _.xls_ and _.xlsx_ formats are supported.
 
-==== Test Data Injection from JSON
+===== Test Data Injection from JSON
 
 [source,java]
 ----
@@ -47,13 +96,16 @@ public class JsonTestDataProviderTests {
 	@Test(dataProvider="getTestDataFromJson",
 			dataProviderClass=io.nishadc.automationtestingframework.testngcustomization.TestDataProvider.class)
 	public void getTestDataFromJson_test(Map<String,Object> testData) {
-		Object value1=testData.get("DataHeader1Text");
-		...
+		Object value1=testData.get("Parameter1");	//value: Value1
+		Object value1=testData.get("Parameter2");	//value: 1
+		Object value1=testData.get("Parameter3");	//value: false
+		Object value1=testData.get("Parameter4");	//value: 4.400000
+		Object value1=testData.get("Parameter5");	//value: 5.555000
 	}
 }
 ----
 
-===== Conventions
+====== Conventions
 
 * JSON files must be placed at _src/test/resources/TestData/{TestClassName}_ folder.
 * Folder should be present under _src/test/resources/TestData/_ with exactly same name as _Class Name_.
@@ -76,7 +128,7 @@ root --> testResources;
 JsonTestDataProviderTests--> getTestDataFromJson_test.json:::file;
 ```
 
-* JSON Test data should be present as array of test data rows, with array assigned to key _testData_. For e.g.
+* JSON Test data should be present as array of test data rows, with array assigned to key _testData_. For above code snippet data will be-
 
 [source,json]
 ----
@@ -101,6 +153,54 @@ JsonTestDataProviderTests--> getTestDataFromJson_test.json:::file;
 	]
 }
 ----
+
+==== Reporting
+
+[source,java]
+----
+import io.nishadc.automationtestingframework.testngcustomization.TestFactory;
+
+public class TestClass {
+	@Test
+	public void testMethod1() {
+		TestFactory.recordTest("Test Case Name");
+		TestFactory.recordTestStep("Test step text");
+	}
+	
+	@Test
+	public void testMethod2() {
+		WebDriver driver;//steps for setting up driver are excluded.
+		TestFactory.recordTest("Test Case Name",driver); //driver can be attached to enable automatic screenshots
+		TestFactory.recordTestStep("Test step text");
+		TestFactory.recordTestStep("Test step text with screenshot",true);//flag can be set to true to attach screenshot to test step
+	}
+}
+----
+
+testng.xml snippet for adding listener
+
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="TestNG Customizations Unit Tests">
+	<listeners>
+		<listener class-name="io.nishadc.automationtestingframework.testngcustomization.ReportGenerator"></listener>
+	</listeners>
+	<test name="JSON Data Provider Unit Tests">
+		<classes>
+			<class name="io.nishadc.automationtestingframework.testngcustomization.unittests.JsonTestDataProviderTests" />
+		</classes>
+	</test>
+</suite>
+----
+
+===== Conventions & Notes
+
+* Report is automatically generated as _target/TestExecutionReport.html_
+* If _TestFactory.recordTest_ method is not called to register test case name, test method name is used as test case name.
+* _TestFactory.recordTest_ can be called multiple times in single test method, resulting in multiple test cases in report for modular view.
+* Attaching _WebDriver_ while recording test also enables automatic screenshots on test failure.
 
 == Utilities
 
