@@ -1,0 +1,21 @@
+:release-version: 1.0.0
+:release-date: 8th May 2023
+
+= Automation Testing Framework User Guide
+v{release-version} - {release-date}
+
+== Logging
+
+Logging module provides an interface to create custom Logger instance with pre-coded settings.
+
+=== Adding dependency
+
+[source,xml,subs=attributes+]
+----
+<!-- https://mvnrepository.com/artifact/io.github.nishadchayanakhawa/logging -->
+<dependency>
+    <groupId>io.github.nishadchayanakhawa</groupId>
+    <artifactId>logging</artifactId>
+    <version>{release-version}</version>
+</dependency>
+----
